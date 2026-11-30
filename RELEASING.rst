@@ -22,7 +22,8 @@ Steps
 -----
 
 1. Create a ``release-VERSION`` branch from an up-to-date ``master``. The ``release-`` prefix is
-   required: it is how the ``deploy`` workflow finds the PR to merge.
+   required: it is how the ``deploy`` workflow finds the PR to merge, and without it the merge
+   step is skipped.
 
 2. In ``CHANGELOG.rst``, rename the ``UNRELEASED`` section to the version and add the release
    date, keeping the title underline as long as the title:
