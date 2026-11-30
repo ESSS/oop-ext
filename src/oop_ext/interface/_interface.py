@@ -89,7 +89,7 @@ if TYPE_CHECKING:
 # By using a custom alias, only really enabled during type-checking, we hide that detail
 # from users and avoid the runtime problems.
 if TYPE_CHECKING:
-    from typing_extensions import Protocol as TypeCheckingSupport
+    from typing import Protocol as TypeCheckingSupport
 else:
     TypeCheckingSupport = object
 
