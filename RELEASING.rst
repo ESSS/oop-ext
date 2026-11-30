@@ -1,0 +1,62 @@
+=========
+Releasing
+=========
+
+A reminder for the maintainers on how to make a new release.
+
+Releases are published by the ``deploy`` workflow, which builds the package, uploads it to
+`PyPI <https://pypi.org/project/oop-ext/>`__, creates the ``vVERSION`` tag and GitHub release, and
+finally merges the release PR.
+
+Choosing the version
+--------------------
+
+``VERSION`` follows `semantic versioning <https://semver.org>`__ as ``X.Y.Z`` (e.g. ``2.4.0``),
+without the ``v`` prefix used by the tags:
+
+* **Patch** (``Z``): bug fixes only.
+* **Minor** (``Y``): new features, or dropping support for a Python version.
+* **Major** (``X``): breaking API changes.
+
+Steps
+-----
+
+1. Create a ``release-VERSION`` branch from an up-to-date ``master``. The ``release-`` prefix is
+   required: it is how the ``deploy`` workflow finds the PR to merge.
+
+2. In ``CHANGELOG.rst``, rename the ``UNRELEASED`` section to the version and add the release
+   date, keeping the title underline as long as the title:
+
+   .. code-block:: rst
+
+       2.4.0
+       -----
+
+       **Release**: 2026-11-30
+
+3. Commit as ``Release VERSION``, push the branch, and open a PR against ``master``.
+
+4. Get the PR **approved** and wait for all checks to pass. ``master`` requires an approving
+   review, and the ``deploy`` workflow cannot merge the PR without it.
+
+5. Start the ``deploy`` workflow from the release branch, manually or via::
+
+    gh workflow run deploy.yml --repo ESSS/oop-ext --ref release-VERSION -f version=VERSION
+
+   This cannot be undone: PyPI never accepts the same version twice, even after deleting it.
+   The tag and release point at the head of the release branch, and the PR is merged only if
+   its head is still that same commit, so do not push to the branch while the workflow runs.
+
+6. Check the result::
+
+    gh run watch --repo ESSS/oop-ext --exit-status
+    gh release view vVERSION --repo ESSS/oop-ext
+
+   PyPI should list the new version, and the GitHub release should have the wheel, the source
+   archive and their attestations attached.
+
+   If only the final merge step failed (e.g. the PR was not approved), the release itself is
+   already published: just merge the PR by hand.
+
+7. Update the ``oop-ext`` requirement in downstream projects (e.g. ``barril``) if they need
+   anything from the new release.
