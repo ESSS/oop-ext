@@ -54,6 +54,7 @@ from typing import cast
 
 import inspect
 import sys
+import weakref
 from collections.abc import Callable
 from collections.abc import Sequence
 from contextlib import suppress
@@ -425,9 +426,14 @@ def AssertImplements(
     assert is_implementation, reason
 
 
-# Using explicit memoization, because we need to forget some values at some times
-__ImplementsCache: dict[tuple[type, InterfaceType, bool], tuple[bool, str | None]] = {}
-__ImplementedInterfacesCache: dict[type, frozenset[InterfaceType]] = {}
+# Using explicit memoization, because we need to forget some values at some times.
+# Weak keys so classes created at runtime (and whatever they reference) can be freed.
+__ImplementsCache: weakref.WeakKeyDictionary[
+    type, dict[tuple[InterfaceType, bool], tuple[bool, str | None]]
+] = weakref.WeakKeyDictionary()
+__ImplementedInterfacesCache: weakref.WeakKeyDictionary[
+    type, frozenset[InterfaceType]
+] = weakref.WeakKeyDictionary()
 
 
 def _CheckIfClassImplements(
@@ -450,7 +456,7 @@ def _CheckIfClassImplements(
         the reason (missing methods, etc.). The message may be None.
     """
     with suppress(KeyError):
-        return __ImplementsCache[(class_, interface, requires_declaration)]
+        return __ImplementsCache[class_][(interface, requires_declaration)]
 
     assert _IsClass(class_)
 
@@ -480,7 +486,7 @@ def _CheckIfClassImplements(
         )
 
     result = (is_implementation, reason)
-    __ImplementsCache[(class_, interface, requires_declaration)] = result
+    __ImplementsCache.setdefault(class_, {})[(interface, requires_declaration)] = result
     return result
 
 
@@ -996,8 +1002,9 @@ def DeclareClassImplements(class_: type, *interfaces: InterfaceType) -> None:
     try:
         for interface in interfaces:
             # Forget any previous checks
-            __ImplementsCache.pop((class_, interface, False), None)
-            __ImplementsCache.pop((class_, interface, True), None)
+            class_results = __ImplementsCache.get(class_, {})
+            class_results.pop((interface, False), None)
+            class_results.pop((interface, True), None)
             __ImplementedInterfacesCache.pop(class_, None)
 
             AssertImplements(class_, interface, requires_declaration=False)

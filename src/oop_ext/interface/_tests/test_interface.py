@@ -1,8 +1,10 @@
 from typing import List
 
+import gc
 import pytest
 import re
 import textwrap
+import weakref
 
 from oop_ext import interface
 from oop_ext.foundation.decorators import Abstract
@@ -1066,3 +1068,35 @@ def testDecorators(register_callback: bool):
 
     assert Foo.GetCaption() == "Foo"
     assert Foo().GetValues("m") == [0.1, 10.0]
+
+
+def testInterfaceCachesDoNotKeepClassesAlive() -> None:
+    """
+    Regression test for #202: the interface caches held every class ever checked, so a class
+    created at runtime (and anything its methods captured) was never freed.
+    """
+
+    class IFoo(interface.Interface):
+        def Foo(self) -> object:
+            """"""
+
+    class Payload:
+        pass
+
+    def MakeImplementation() -> tuple[weakref.ref, weakref.ref]:
+        payload = Payload()
+
+        @ImplementsInterface(IFoo)
+        class LocalFoo:
+            def Foo(self) -> object:
+                return payload
+
+        assert IsImplementation(LocalFoo, IFoo)
+        assert IsImplementation(LocalFoo, IFoo, requires_declaration=False)
+        assert GetImplementedInterfaces(LocalFoo) == {IFoo}
+        return weakref.ref(LocalFoo), weakref.ref(payload)
+
+    class_ref, payload_ref = MakeImplementation()
+    gc.collect()
+    assert class_ref() is None
+    assert payload_ref() is None
