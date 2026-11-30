@@ -1,5 +1,7 @@
-UNRELEASED
-----------
+2.4.1
+-----
+
+**Release**: 2026-11-30
 
 * Fixed interfaces with class-level annotations requiring implementations to have an ``__annotate_func__`` method on Python 3.14+.
 
