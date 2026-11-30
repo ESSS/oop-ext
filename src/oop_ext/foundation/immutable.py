@@ -25,15 +25,18 @@ def RegisterAsImmutable(immutable_type: type[object]) -> None:
 
     :param type immutable_type:
         The type to be considered immutable.
+
+    :raises TypeError:
+        If ``immutable_type`` does not accept new attributes, like builtin types.
     """
     _IMMUTABLE_TYPES.add(immutable_type)
+    # Via `__copy__` because Python 3.14 removed `copy._copy_dispatch`.
+    setattr(immutable_type, "__copy__", _CopyImmutable)
 
-    # Fix it for the copy too!
-    import copy
 
-    copy._copy_dispatch[  # type: ignore[attr-defined]
-        immutable_type
-    ] = copy._copy_immutable  # type: ignore[attr-defined]
+def _CopyImmutable(self: object) -> object:
+    """Immutable objects can be shared, so a shallow copy returns the object itself."""
+    return self
 
 
 def AsImmutable(value: Any, return_str_if_not_expected: bool = True) -> Any:
