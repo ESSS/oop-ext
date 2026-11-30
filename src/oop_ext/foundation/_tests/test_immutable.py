@@ -5,6 +5,7 @@ from copy import deepcopy
 from oop_ext.foundation.immutable import AsImmutable
 from oop_ext.foundation.immutable import IdentityHashableRef
 from oop_ext.foundation.immutable import ImmutableDict
+from oop_ext.foundation.immutable import RegisterAsImmutable
 
 
 def testImmutable() -> None:
@@ -106,3 +107,18 @@ def testIdentityHashableRef() -> None:
     assert IdentityHashableRef(a) not in dict_b
     assert IdentityHashableRef(b) in dict_b
     assert dict_b[IdentityHashableRef(b)] == 7
+
+
+def testRegisterAsImmutableCopyReturnsSameInstance() -> None:
+    """Shallow copies of registered immutable types are the original instance."""
+
+    class Point:
+        pass
+
+    RegisterAsImmutable(Point)
+    p = Point()
+    assert copy(p) is p
+    assert AsImmutable(p) is p
+
+    ref = IdentityHashableRef(p)
+    assert copy(ref) is ref

@@ -346,22 +346,21 @@ def testCustomAssertEqual() -> None:
 def testRefcount() -> None:
     _, c, _ = SetupTestAttributes()
 
-    CustomAssertEqual(
-        sys.getrefcount(c), 2
-    )  # 2: one in self, and one as argument to getrefcount()
+    # Relative to a baseline because Python 3.14 no longer counts the argument reference.
+    base = sys.getrefcount(c)
     cf = c.f
-    CustomAssertEqual(sys.getrefcount(c), 3)  # 3: as above, plus cf
+    CustomAssertEqual(sys.getrefcount(c), base + 1)
     rf = WeakMethodRef(c.f)
     pf = WeakMethodProxy(c.f)
-    CustomAssertEqual(sys.getrefcount(c), 3)
+    CustomAssertEqual(sys.getrefcount(c), base + 1)
     del cf
-    CustomAssertEqual(sys.getrefcount(c), 2)
+    CustomAssertEqual(sys.getrefcount(c), base)
     rf2 = WeakMethodRef(c.f)
-    CustomAssertEqual(sys.getrefcount(c), 2)
+    CustomAssertEqual(sys.getrefcount(c), base)
     del rf
     del rf2
     del pf
-    CustomAssertEqual(sys.getrefcount(c), 2)
+    CustomAssertEqual(sys.getrefcount(c), base)
 
 
 def testDies() -> None:
