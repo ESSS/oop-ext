@@ -1100,3 +1100,23 @@ def testInterfaceCachesDoNotKeepClassesAlive() -> None:
     gc.collect()
     assert class_ref() is None
     assert payload_ref() is None
+
+
+def testInterfaceWithAnnotations() -> None:
+    """
+    Python 3.14 generates an `__annotate_func__` function in classes with annotations, which
+    must not be required from implementations.
+    """
+
+    class IFoo(interface.Interface):
+        x: int
+
+        def Foo(self) -> None:
+            """"""
+
+    @ImplementsInterface(IFoo)
+    class Foo:
+        def Foo(self) -> None:
+            pass
+
+    assert IsImplementation(Foo, IFoo)

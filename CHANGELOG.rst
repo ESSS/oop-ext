@@ -1,3 +1,8 @@
+UNRELEASED
+----------
+
+* Fixed interfaces with class-level annotations requiring implementations to have an ``__annotate_func__`` method on Python 3.14+.
+
 2.4.0
 -----
 
