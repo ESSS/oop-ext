@@ -3,6 +3,8 @@ UNRELEASED
 
 * Added support for Python 3.14 and 3.15.
 * Dropped support for Python 3.10.
+* Fixed interface checks keeping classes created at runtime, and everything they reference, alive forever (`#202 <https://github.com/ESSS/oop-ext/issues/202>`__).
+* Fixed import error when ``typing_extensions`` is not installed.
 
 2.3.3
 -----

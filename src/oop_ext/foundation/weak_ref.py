@@ -5,6 +5,7 @@ from types import LambdaType
 from types import MethodType
 from typing import Any
 from typing import Generic
+from typing import TypeGuard
 from typing import TypeVar
 from typing import Union
 from typing import cast
@@ -15,7 +16,6 @@ import weakref
 from collections.abc import Callable
 from collections.abc import Iterable
 from collections.abc import Iterator
-from typing_extensions import TypeGuard
 from weakref import ReferenceType
 
 from oop_ext.foundation.decorators import Implements
