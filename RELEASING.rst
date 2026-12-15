@@ -61,3 +61,16 @@ Steps
 
 7. Update the ``oop-ext`` requirement in downstream projects (e.g. ``barril``) if they need
    anything from the new release.
+
+Updating conda-forge sooner
+---------------------------
+
+Optionally, to get the conda-forge update sooner, open an issue on the
+`feedstock <https://github.com/conda-forge/oop-ext-feedstock/issues/new>`__ with this title:
+
+.. code-block:: text
+
+    @conda-forge-admin, please update version
+
+The bot then opens the update PR. In either case, check whether the recipe's requirements
+(minimum Python and dependencies) need updating to match ``setup.py`` before merging it.
