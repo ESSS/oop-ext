@@ -69,10 +69,12 @@ def AsImmutable(value: Any, return_str_if_not_expected: bool = True) -> Any:
         return value
 
     if value_class == dict:
-        return ImmutableDict((i, AsImmutable(j)) for i, j in value.items())
+        return ImmutableDict(
+            (i, AsImmutable(j, return_str_if_not_expected)) for i, j in value.items()
+        )
 
     if value_class in (tuple, list):
-        return tuple(AsImmutable(i) for i in value)
+        return tuple(AsImmutable(i, return_str_if_not_expected) for i in value)
 
     if value_class in (set, frozenset):
         return frozenset(value)
@@ -85,10 +87,12 @@ def AsImmutable(value: Any, return_str_if_not_expected: bool = True) -> Any:
         return value
 
     if isinstance(value, dict):
-        return ImmutableDict((i, AsImmutable(j)) for i, j in value.items())
+        return ImmutableDict(
+            (i, AsImmutable(j, return_str_if_not_expected)) for i, j in value.items()
+        )
 
     if isinstance(value, (tuple, list)):
-        return tuple(AsImmutable(i) for i in value)
+        return tuple(AsImmutable(i, return_str_if_not_expected) for i in value)
 
     if isinstance(value, (set, frozenset)):
         return frozenset(value)

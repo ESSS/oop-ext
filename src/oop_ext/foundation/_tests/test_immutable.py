@@ -8,6 +8,20 @@ from oop_ext.foundation.immutable import ImmutableDict
 from oop_ext.foundation.immutable import RegisterAsImmutable
 
 
+def test_strict_conversion_of_nested_values() -> None:
+    class Mapping(dict):
+        pass
+
+    class Sequence(list):
+        pass
+
+    value = object()
+    for container in ([{"key": value}], Mapping(key=Sequence([value])), (value,)):
+        with pytest.raises(RuntimeError, match="Cannot make"):
+            AsImmutable(container, return_str_if_not_expected=False)
+    assert AsImmutable([{"key": value}]) == ({"key": str(value)},)
+
+
 def testImmutable() -> None:
     class MyClass:
         pass
